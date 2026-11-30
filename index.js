@@ -3,7 +3,6 @@ import cors from "cors"
 import mysql2 from "mysql2"
 import "dotenv/config"
 
-
 const app = express()
 
 app.use(express.json())
@@ -18,38 +17,30 @@ const sql = mysql2.createPool({
 
 app.get("/", (request, response) => { 
     const comandoSelect = "SELECT * FROM musicas_andre"
-
-sql.query(comandoSelect, (error, data) => {
-    if(error) {
+    sql.query(comandoSelect, (error, data) => { if (error){
         console.log(error)
         return
     }
 
-    response.json(data)
- })
-
-
-
+    response.json(data)})
 })
 
+
+app.listen(3000, () =>{
+    console.log ("Servidor online!")
+})
+
+export default app
 
 app.post("/cadastrar", (request, response) => {
     const { titulo, artista, genero, ano, duracao } = request.body
-
     const comandoInsert = "INSERT INTO musicas_andre(titulo, artista, genero, ano, duracao) VALUES (?, ?, ?, ?, ?)"
+    sql.query(comandoInsert, [titulo, artista, genero, ano, duracao], (error) => { })
 
-    sql.query(comandoInsert, [titulo, artista, genero, ano, duracao], (error) => {
-        if (error) {
-            console.log(error)
-            return
-        }
+    response.status(201).json({ mensagem: "Música cadastrada com sucesso!" })
+ })
 
-        response.status(201).json({ mensagem: "Música cadastrada com sucesso!" })
-    
-    })
-})
-
-app.delete("/apagar/:id", (request, response) => {
+ app.delete("/apagar/:id", (request, response) => {
     const { id } = request.params
 
     const comandoDelete = "DELETE FROM musicas_andre WHERE id = ?"
@@ -79,10 +70,18 @@ app.get("/musica/:id", (request, response) => {
     })
 })
 
+app.put("/editar/:id", (request, response) => {
+    const { id } = request.params
+    const { titulo, artista, genero, ano, duracao } = request.body
 
-app.listen(3000, () => {
-    console.log("servidor online !")
+    const comandoUpdate = "UPDATE musicas_andre SET titulo = ?, artista = ?, genero = ?, ano = ?, duracao = ? WHERE id = ?"
+
+    sql.query(comandoUpdate, [titulo, artista, genero, ano, duracao, id], (error) => {
+        if (error) {
+            console.log(error)
+            return
+        }
+
+        response.json({ mensagem: "Música alterada com sucesso!" })
+    })
 })
-
-
-export default app
